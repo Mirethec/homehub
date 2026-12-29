@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101820">
+<title>Home Hub</title>
+<style>
+:root{--bg:#101820;--panel:#1d2b35;--panel2:#243744;--text:#f4f7f8;--muted:#a9bac4;--accent:#8bd5cf;--gold:#f3c878}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+body{padding:clamp(16px,3vw,42px);display:flex;flex-direction:column;gap:clamp(12px,2vh,24px)}
+header{display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:clamp(14px,1.5vw,20px);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.topright{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:clamp(12px,1.3vw,17px)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr .78fr;gap:clamp(12px,2vw,24px)}
+.card{background:var(--panel);border-radius:26px;padding:clamp(18px,2.4vw,32px);overflow:hidden;position:relative}
+.clockcard{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#244b55,#1a303d 65%,#182731)}
+.time{font-size:clamp(68px,12vw,150px);font-weight:300;letter-spacing:-.07em;line-height:1}
+.date{font-size:clamp(18px,2.3vw,30px);color:#d1e4e6;margin-top:12px}
+.greeting{font-size:clamp(22px,3vw,38px);font-weight:500}
+.hint{color:#c1d5d9;font-size:clamp(13px,1.5vw,18px);margin-top:8px}
+.weather{background:linear-gradient(135deg,#344d59,#263b4a);display:flex;justify-content:space-between;align-items:center}
+.weather h2{font-size:clamp(16px,2vw,25px);font-weight:500;margin:0 0 10px}
+.temp{font-size:clamp(46px,7vw,82px);font-weight:300;letter-spacing:-.06em}
+.weather small{color:var(--muted);font-size:clamp(12px,1.4vw,17px)}
+.sun{font-size:clamp(48px,7vw,78px)}
+.music{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#2c5b61,#21404b)}
+.musicrow{display:flex;align-items:center;gap:16px}
+.album{width:clamp(60px,8vw,100px);height:clamp(60px,8vw,100px);border-radius:18px;background:linear-gradient(135deg,#b2e3dc,#5ba8a8);display:grid;place-items:center;font-size:34px}
+.music h2{font-size:clamp(17px,2vw,25px);margin:0 0 7px}.music p{margin:0;color:#c1d5d9;font-size:clamp(12px,1.4vw,17px)}
+.controls{display:flex;gap:12px;align-items:center}
+button{border:0;color:var(--text);background:#ffffff20;border-radius:50px;padding:12px 18px;font-size:clamp(13px,1.3vw,17px);cursor:pointer}
+button:active{transform:scale(.97);background:#ffffff35}
+footer{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:clamp(11px,1.2vw,15px)}
+.actions{display:flex;gap:10px}
+.light{--bg:#e9f0ef;--panel:#fff;--panel2:#edf4f2;--text:#20323a;--muted:#627780}
+.light .clockcard{background:linear-gradient(145deg,#b7d8d4,#dce9e5)}.light .date,.light .hint{color:#405e63}
+@media(max-aspect-ratio:1/1){main{grid-template-columns:1fr;grid-template-rows:1fr .7fr .7fr}.clockcard{grid-row:auto}.time{font-size:clamp(60px,16vw,110px)}}
+</style>
+</head>
+<body>
+<header><div class="brand">⌂ &nbsp; Home Hub</div><div class="topright"><span id="weekday"></span><span id="battery">Tablet dashboard</span></div></header>
+<main>
+<section class="card clockcard">
+ <div><div class="greeting" id="greeting">Good afternoon</div><div class="hint">Your home, at a glance</div></div>
+ <div><div class="time" id="clock">--:--</div><div class="date" id="date">Loading date…</div></div>
+ <div class="hint">Tap a tile to explore your dashboard</div>
+</section>
+<section class="card weather" onclick="weatherInfo()">
+ <div><h2>Weather</h2><div class="temp">☀️  --°</div><small>Connect a weather service to show live conditions</small></div><div class="sun">🌤️</div>
+</section>
+<section class="card music">
+ <div class="musicrow"><div class="album">♫</div><div><h2 id="track">Your music</h2><p id="artist">Ready when you are</p></div></div>
+ <div class="controls"><button onclick="prev(event)">|◀</button><button onclick="togglePlay(event)" id="play">▶ Play</button><button onclick="next(event)">▶|</button><button onclick="photos(event)">▧ Photos</button></div>
+</section>
+</main>
+<footer><span id="status">Home dashboard • Full screen</span><div class="actions"><button onclick="toggleTheme()">◐ Theme</button><button onclick="night()">☾ Night</button></div></footer>
+<script>
+const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function tick(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});document.getElementById('date').textContent=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});document.getElementById('weekday').textContent=days[d.getDay()];let h=d.getHours();document.getElementById('greeting').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
+tick();setInterval(tick,1000);
+let playing=false,track=0;const tracks=[['Your music','Choose music on your tablet'],['Relaxing sounds','A calm moment at home'],['Favourite playlist','Ready for your playlist']];
+function togglePlay(e){e.stopPropagation();playing=!playing;document.getElementById('play').textContent=playing?'Ⅱ Pause':'▶ Play';document.getElementById('status').textContent=playing?'Music controls demo • No audio source connected':'Home dashboard • Full screen'}
+function next(e){e.stopPropagation();track=(track+1)%tracks.length;showTrack()}function prev(e){e.stopPropagation();track=(track+tracks.length-1)%tracks.length;showTrack()}
+function showTrack(){document.getElementById('track').textContent=tracks[track][0];document.getElementById('artist').textContent=tracks[track][1]}
+function toggleTheme(){document.body.classList.toggle('light')}
+function night(){document.body.style.filter='brightness(.45)';document.getElementById('status').textContent='Night mode • Tap Theme to restore';}
+function photos(e){if(e)e.stopPropagation();document.getElementById('status').textContent='Photo frame: add your own photo slideshow in the next version'}
+function weatherInfo(){document.getElementById('status').textContent='Live weather needs an internet weather provider and your location'}
+</script>
+</body></html>
