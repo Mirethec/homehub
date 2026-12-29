@@ -1,8 +1,11 @@
 name: Build Home Hub APK
 
 on:
-  push:
   workflow_dispatch:
+
+concurrency:
+  group: homehub-apk-build
+  cancel-in-progress: true
 
 permissions:
   contents: read
